@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dorsal spikes -->
+    <path android:fillColor="#7B61FF" android:pathData="M24,44 L29,34 L34,44 Z" />
+    <path android:fillColor="#7B61FF" android:pathData="M74,44 L79,34 L84,44 Z" />
+    <!-- CroCkY head base -->
+    <path
+        android:fillColor="#68C832"
+        android:strokeColor="#1D4A14"
+        android:strokeWidth="2.5"
+        android:pathData="M22,56 C22,38 35,30 54,30 C73,30 86,38 86,56 C86,70 72,78 54,78 C36,78 22,70 22,56 Z" />
+    <!-- Snout -->
+    <path
+        android:fillColor="#7AD83E"
+        android:strokeColor="#1D4A14"
+        android:strokeWidth="2.2"
+        android:pathData="M30,58 C30,52 40,49 54,49 C68,49 78,52 78,58 C78,66 67,72 54,72 C41,72 30,66 30,58 Z" />
+    <!-- Nostrils -->
+    <path android:fillColor="#1D4A14" android:pathData="M45,56a2.3,2.8 0,1 0,4.6 0a2.3,2.8 0,1 0,-4.6 0" />
+    <path android:fillColor="#1D4A14" android:pathData="M58.4,56a2.3,2.8 0,1 0,4.6 0a2.3,2.8 0,1 0,-4.6 0" />
+    <!-- Goofy smile -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#1D4A14"
+        android:strokeWidth="2"
+        android:pathData="M36,63 Q54,72 72,63 Q64,67 54,67 Q44,67 36,63 Z" />
+    <!-- Left Eye -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#1D4A14"
+        android:strokeWidth="2.5"
+        android:pathData="M34,37a10,12 0,1 0,20 0a10,12 0,1 0,-20 0" />
+    <!-- Right Eye -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#1D4A14"
+        android:strokeWidth="2.5"
+        android:pathData="M54,37a10,12 0,1 0,20 0a10,12 0,1 0,-20 0" />
+    <!-- Pupils -->
+    <path android:fillColor="#182218" android:pathData="M43,38a4,5 0,1 0,8 0a4,5 0,1 0,-8 0" />
+    <path android:fillColor="#182218" android:pathData="M57,38a4,5 0,1 0,8 0a4,5 0,1 0,-8 0" />
+    <!-- Eye shine -->
+    <path android:fillColor="#FFFFFF" android:pathData="M44.5,35.5a1.8,1.8 0,1 0,3.6 0a1.8,1.8 0,1 0,-3.6 0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M58.5,35.5a1.8,1.8 0,1 0,3.6 0a1.8,1.8 0,1 0,-3.6 0" />
+    <!-- Eyebrows -->
+    <path android:fillColor="#1D4A14" android:pathData="M36,23 Q44,20 51,25" android:strokeColor="#1D4A14" android:strokeWidth="3" android:strokeLineCap="round" />
+    <path android:fillColor="#1D4A14" android:pathData="M57,25 Q64,20 72,23" android:strokeColor="#1D4A14" android:strokeWidth="3" android:strokeLineCap="round" />
+</vector>

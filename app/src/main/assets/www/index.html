@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CroCkY</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== TITLE SCREEN ==================== -->
+  <section id="screen-title" class="screen active">
+    <div class="title-topbar">
+      <button id="btn-lang" class="icon-pill">EN</button>
+      <button id="btn-sound" class="icon-pill">🔊</button>
+    </div>
+
+    <div class="logo-wrap">
+      <h1 class="logo-title">Cro<span>Ck</span>Y!</h1>
+      <p id="txt-subtitle" class="logo-sub">مغامرة التمساح تحت الأرض • 15 مرحلة إبداعية</p>
+    </div>
+
+    <div class="hero-stage" id="hero-stage">
+      <canvas id="hero-canvas"></canvas>
+      <div id="txt-tap-hero" class="hero-tap-hint">اضغط على كروكي وشوف ردات فعله! 🐊</div>
+    </div>
+
+    <div class="title-actions">
+      <button id="btn-play" class="btn-primary">▶ العب الآن</button>
+      <button id="btn-levels" class="btn-secondary">🗺 اختيار المرحلة (15)</button>
+    </div>
+  </section>
+
+  <!-- ==================== LEVEL SELECT ==================== -->
+  <section id="screen-levels" class="screen">
+    <div class="levels-header">
+      <button id="btn-back-title" class="icon-pill">⬅ رجوع</button>
+      <h2 id="txt-levels-title" class="levels-title">المراحل</h2>
+      <div id="txt-total-ducks" class="levels-total-ducks">🦆 0/45</div>
+    </div>
+    <div id="levels-scroll" class="levels-scroll"></div>
+  </section>
+
+  <!-- ==================== GAME SCREEN ==================== -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <div class="hud-group">
+        <div id="hud-gems" class="hud-stat">💎 0/8</div>
+        <div id="hud-ducks" class="hud-stat">🦆 0/3</div>
+        <div id="hud-key" class="hud-stat" style="display:none;">🔑</div>
+      </div>
+      <div class="hud-group">
+        <div id="hud-time" class="hud-stat">⏱ 120</div>
+        <div id="hud-lives" class="hud-stat">❤ 3</div>
+        <div id="hud-score" class="hud-stat">0</div>
+        <button id="btn-restart" class="hud-btn" title="Restart">↻</button>
+        <button id="btn-pause" class="hud-btn" title="Pause">❚❚</button>
+      </div>
+    </div>
+
+    <div id="hud-hint" class="hint-strip">...</div>
+
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <div class="controls-bar" dir="ltr">
+      <div class="dpad">
+        <button class="dpad-btn dpad-up" data-dx="0" data-dy="-1" aria-label="Up">▲</button>
+        <button class="dpad-btn dpad-left" data-dx="-1" data-dy="0" aria-label="Left">◀</button>
+        <div class="dpad-center">🐊</div>
+        <button class="dpad-btn dpad-right" data-dx="1" data-dy="0" aria-label="Right">▶</button>
+        <button class="dpad-btn dpad-down" data-dx="0" data-dy="1" aria-label="Down">▼</button>
+      </div>
+
+      <div class="action-side">
+        <button id="btn-chomp" class="chomp-btn" aria-label="Chomp">
+          <span class="chomp-emoji">🦷</span>
+          <span id="txt-chomp">عض</span>
+        </button>
+        <div id="hud-level-badge" class="level-badge-mini">L1 / 15</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL OVERLAY ==================== -->
+  <div id="modal-overlay" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title">CroCkY!</h2>
+      <canvas id="modal-crocky-canvas" class="modal-crocky" width="240" height="220"></canvas>
+      <div id="modal-stats" class="modal-stats"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="crocky.js"></script>
+  <script src="levels.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
