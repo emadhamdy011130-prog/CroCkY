@@ -6,10 +6,17 @@
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.haptics = true;
+      this.musicOn = true;
       this.comboCount = 0;
       this.lastGemTime = 0;
+      this.musicTimer = null;
+      this.musicStep = 0;
+      this.paused = false;
       try {
         this.muted = localStorage.getItem('crocky_muted') === '1';
+        this.haptics = localStorage.getItem('crocky_haptics') !== '0';
+        this.musicOn = localStorage.getItem('crocky_music') !== '0';
       } catch (e) {}
     }
 
@@ -23,6 +30,42 @@
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
+      this._syncMusic();
+    }
+
+    setMusic(on) {
+      this.musicOn = !!on;
+      try { localStorage.setItem('crocky_music', this.musicOn ? '1' : '0'); } catch (e) {}
+      this._syncMusic();
+    }
+
+    setHaptics(on) {
+      this.haptics = !!on;
+      try { localStorage.setItem('crocky_haptics', this.haptics ? '1' : '0'); } catch (e) {}
+    }
+
+    setPaused(paused) {
+      this.paused = !!paused;
+      this._syncMusic();
+    }
+
+    _syncMusic() {
+      const shouldPlay = this.musicOn && !this.muted && !this.paused && !!this.ctx;
+      if (shouldPlay && !this.musicTimer) {
+        const notes = [196, 233.08, 261.63, 293.66, 329.63, 293.66, 261.63, 233.08];
+        this.musicTimer = setInterval(() => {
+          if (this.muted || this.paused || !this.ctx || this.ctx.state !== 'running') return;
+          const f = notes[this.musicStep % notes.length];
+          this.musicStep++;
+          this._tone(f, f * 1.01, 0.42, 'sine', 0.028);
+          if (this.musicStep % 4 === 1) {
+            this._tone(f / 2, f / 2, 0.9, 'triangle', 0.022);
+          }
+        }, 480);
+      } else if (!shouldPlay && this.musicTimer) {
+        clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      }
     }
 
     toggleMute() {
@@ -30,6 +73,7 @@
       try {
         localStorage.setItem('crocky_muted', this.muted ? '1' : '0');
       } catch (e) {}
+      this._syncMusic();
       if (!this.muted) {
         this.unlock();
         this.playClick();
@@ -38,6 +82,7 @@
     }
 
     vibrate(ms) {
+      if (!this.haptics || this.muted) return;
       try {
         if (global.AndroidBridge && typeof global.AndroidBridge.vibrate === 'function') {
           global.AndroidBridge.vibrate(ms);
@@ -209,6 +254,43 @@
 
     playTick() {
       this._tone(880, 720, 0.04, 'square', 0.04);
+    }
+
+    playCombo(combo) {
+      const base = 440 * Math.pow(1.09, Math.min(combo, 12));
+      this._tone(base, base * 1.5, 0.14, 'triangle', 0.14);
+      this._tone(base * 1.5, base * 2, 0.18, 'sine', 0.1, 0.06);
+      this.vibrate(26);
+    }
+
+    playShield() {
+      this._tone(523, 784, 0.12, 'sine', 0.14);
+      this._tone(784, 1046, 0.2, 'triangle', 0.12, 0.09);
+      this.vibrate(30);
+    }
+
+    playShieldBreak() {
+      this._noise(0.2, 0.2, 1400);
+      this._tone(880, 220, 0.22, 'triangle', 0.16);
+      this.vibrate(70);
+    }
+
+    playClock() {
+      this._tone(740, 988, 0.09, 'sine', 0.13);
+      this._tone(988, 1318, 0.16, 'triangle', 0.12, 0.08);
+      this.vibrate(20);
+    }
+
+    playAchievement() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        this._tone(f, f * 1.01, 0.22, 'triangle', 0.14, i * 0.08);
+      });
+      this.vibrate(45);
+    }
+
+    playStar(starIndex) {
+      this._tone(660 + starIndex * 180, 880 + starIndex * 220, 0.2, 'sine', 0.14);
+      this.vibrate(18);
     }
   }
 

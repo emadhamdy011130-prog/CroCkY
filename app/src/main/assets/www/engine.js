@@ -1,10 +1,16 @@
-/* CroCkY Core Game Engine — Deterministic Grid Physics + Rich Canvas 2D Renderer */
+/* CroCkY Core Game Engine v2.0 — Deterministic Grid Physics + Rich Canvas 2D Renderer */
 (function (global) {
   'use strict';
 
   const COLS = 16;
   const ROWS = 18;
   const TICK_INTERVAL = 0.135; // physics tick in seconds
+  const COMBO_WINDOW = 1.8; // seconds to keep a gem chain alive
+  const DIFFICULTY = {
+    relaxed: { timeMult: 1.35, lives: 5, labelAr: 'استرخاء', labelEn: 'Relaxed' },
+    normal: { timeMult: 1.0, lives: 3, labelAr: 'عادي', labelEn: 'Normal' },
+    classic: { timeMult: 0.85, lives: 2, labelAr: 'كلاسيكي', labelEn: 'Classic' }
+  };
 
   const T = {
     EMPTY: '.',
@@ -24,7 +30,9 @@
     LOCK: 'L',
     CRUMBLE: 'C',
     PORTAL1: '1',
-    PORTAL2: '2'
+    PORTAL2: '2',
+    SHIELD: 'H',
+    CLOCK: '+'
   };
 
   const DIRS = [
@@ -84,6 +92,14 @@
       this.magicActive = true;
       this.magicTimer = 18;
       this.portalCooldown = 0;
+      this.difficulty = 'normal';
+      this.combo = 0;
+      this.comboTimer = 0;
+      this.maxCombo = 0;
+      this.shield = false;
+      this.invulnTimer = 0;
+      this.deaths = 0;
+      this.stars = 0;
 
       this.running = false;
       this.paused = false;
@@ -153,12 +169,21 @@
       this.originY = Math.floor((h - boardH) / 2);
     }
 
+    setDifficulty(mode) {
+      this.difficulty = DIFFICULTY[mode] ? mode : 'normal';
+    }
+
+    getDifficultyInfo() {
+      return DIFFICULTY[this.difficulty] || DIFFICULTY.normal;
+    }
+
     loadLevel(index, keepLives = false) {
       const levels = global.CROCKY_LEVELS;
       const idx = Math.max(0, Math.min(levels.length - 1, index));
       this.levelIndex = idx;
       this.level = levels[idx];
       this.biome = global.CROCKY_BIOMES[this.level.biome] || global.CROCKY_BIOMES.bayou;
+      const diff = this.getDifficultyInfo();
 
       this.grid = [];
       this.falling = [];
@@ -172,15 +197,22 @@
       this.quota = this.level.quota;
       this.ducks = 0;
       if (!keepLives) {
-        this.lives = 3;
+        this.lives = diff.lives;
         this.score = 0;
+        this.deaths = 0;
       }
-      this.timeLeft = this.level.time;
+      this.timeLeft = Math.round(this.level.time * diff.timeMult);
       this.hasKey = false;
       this.exitOpen = false;
       this.magicActive = true;
       this.magicTimer = 25;
       this.portalCooldown = 0;
+      this.combo = 0;
+      this.comboTimer = 0;
+      this.maxCombo = 0;
+      this.shield = false;
+      this.invulnTimer = 0;
+      this.stars = 0;
       this.shakeMag = 0;
       this.tickAcc = 0;
       this.amoebaTick = 0;
@@ -389,19 +421,56 @@
       });
     }
 
+    _comboMultiplier() {
+      return Math.min(4, 1 + Math.floor(this.combo / 3));
+    }
+
     _collectGem(x, y) {
       this._setCell(x, y, T.EMPTY);
       this.gems += 1;
-      this.score += 50;
-      this._spawnParticles(x, y, this.biome.gem1, 10, 1.8);
-      this._spawnPopup(x, y, '+50', this.biome.gem1);
-      if (this.audio) this.audio.playGem();
+      this.combo = this.comboTimer > 0 ? this.combo + 1 : 1;
+      this.comboTimer = COMBO_WINDOW;
+      this.maxCombo = Math.max(this.maxCombo, this.combo);
+      const mult = this._comboMultiplier();
+      const pts = 50 * mult;
+      this.score += pts;
+      this._spawnParticles(x, y, this.biome.gem1, 10 + Math.min(10, this.combo), 1.8);
+      this._spawnPopup(x, y, mult > 1 ? `+${pts} ×${mult}` : `+${pts}`, mult > 1 ? '#FFD533' : this.biome.gem1);
+      if (this.audio) {
+        this.audio.playGem();
+        if (this.combo >= 3 && this.combo % 3 === 0) this.audio.playCombo(this.combo);
+      }
+      if (this.callbacks.onEvent) this.callbacks.onEvent({ type: 'gem', combo: this.combo, score: this.score });
       this.crocky.setState('happy', 0.42);
       if (!this.exitOpen && this.gems >= this.quota) {
         this.exitOpen = true;
         if (this.audio) this.audio.playExitOpen();
         this._spawnPopup(this.px, this.py, 'EXIT OPEN!', '#7AD83E');
       }
+      this._emitHUD();
+    }
+
+    _collectShield(x, y) {
+      this._setCell(x, y, T.EMPTY);
+      this.shield = true;
+      this.score += 120;
+      this._spawnParticles(x, y, '#40C4FF', 14, 2.0);
+      this._spawnPopup(x, y, 'SHIELD! +120', '#40C4FF');
+      if (this.audio) this.audio.playShield();
+      this.crocky.setState('happy', 0.5);
+      if (this.callbacks.onEvent) this.callbacks.onEvent({ type: 'shield' });
+      this._emitHUD();
+    }
+
+    _collectClock(x, y) {
+      this._setCell(x, y, T.EMPTY);
+      const bonus = 15;
+      this.timeLeft = Math.min(999, this.timeLeft + bonus);
+      this.score += 80;
+      this._spawnParticles(x, y, '#FFD54F', 14, 2.0);
+      this._spawnPopup(x, y, `+${bonus}s`, '#FFD54F');
+      if (this.audio) this.audio.playClock();
+      this.crocky.setState('happy', 0.5);
       this._emitHUD();
     }
 
@@ -468,6 +537,16 @@
           this._collectKey(nx, ny);
           return true;
         }
+        if (target === T.SHIELD) {
+          this.crocky.setState('chomp', 0.32, dx || null);
+          this._collectShield(nx, ny);
+          return true;
+        }
+        if (target === T.CLOCK) {
+          this.crocky.setState('chomp', 0.32, dx || null);
+          this._collectClock(nx, ny);
+          return true;
+        }
         this.crocky.setState('chomp', 0.22, dx || null);
         if (this.audio) this.audio.playChomp();
         return false;
@@ -512,7 +591,11 @@
       }
 
       // Walkable / Collectible
-      if (target === T.EMPTY || target === T.CRUMBLE || target === T.DIRT || target === T.GEM || target === T.DUCK || target === T.KEY) {
+      if (
+        target === T.EMPTY || target === T.CRUMBLE || target === T.DIRT ||
+        target === T.GEM || target === T.DUCK || target === T.KEY ||
+        target === T.SHIELD || target === T.CLOCK
+      ) {
         const prevX = this.px;
         const prevY = this.py;
 
@@ -534,6 +617,10 @@
           this._collectDuck(nx, ny);
         } else if (target === T.KEY) {
           this._collectKey(nx, ny);
+        } else if (target === T.SHIELD) {
+          this._collectShield(nx, ny);
+        } else if (target === T.CLOCK) {
+          this._collectClock(nx, ny);
         } else if (target === T.CRUMBLE) {
           this.crumbleArmed[ny][nx] = true;
           this.crocky.setState('walk', 0.2, dx || null);
@@ -573,11 +660,30 @@
     }
 
     _killPlayer() {
-      if (this.gameState !== 'playing') return;
+      if (this.gameState !== 'playing' || this.invulnTimer > 0) return;
+
+      if (this.shield) {
+        this.shield = false;
+        this.invulnTimer = 1.4;
+        this.combo = 0;
+        this.comboTimer = 0;
+        this.crocky.setState('panic', 0.8);
+        this.shakeMag = 8;
+        this._spawnParticles(this.px, this.py, '#40C4FF', 18, 2.2);
+        this._spawnPopup(this.px, this.py, 'SHIELD SAVED!', '#40C4FF');
+        if (this.audio) this.audio.playShieldBreak();
+        this._emitHUD();
+        return;
+      }
+
+      this.deaths += 1;
+      this.combo = 0;
+      this.comboTimer = 0;
       this.lives -= 1;
       this.crocky.setState('stunned', 1.4);
       this.shakeMag = 12;
       if (this.audio) this.audio.playHurt();
+      if (this.callbacks.onEvent) this.callbacks.onEvent({ type: 'death' });
       if (this.lives <= 0) {
         this.gameState = 'gameover';
         this.stateDelay = 1.3;
@@ -589,22 +695,38 @@
       this._emitHUD();
     }
 
+    _calculateStars() {
+      const timeRatio = this.timeLeft / Math.max(1, Math.round(this.level.time * this.getDifficultyInfo().timeMult));
+      let stars = 1;
+      if (this.ducks >= 3 || timeRatio >= 0.4) stars = 2;
+      if (this.ducks >= 3 && timeRatio >= 0.3) stars = 3;
+      return stars;
+    }
+
     _winLevel() {
       if (this.gameState !== 'playing') return;
       this.gameState = 'win';
       const timeBonus = Math.floor(this.timeLeft * 10);
       this.score += timeBonus + 500;
+      this.stars = this._calculateStars();
       this.crocky.setState('celebrate', 5.0);
       if (this.audio) this.audio.playWin();
       this._spawnPopup(this.px, this.py, 'VICTORY!', '#FFD533');
-      this._spawnParticles(this.px, this.py, '#FFD533', 24, 2.8);
+      this._spawnParticles(this.px, this.py, '#FFD533', 24 + this.stars * 8, 2.8);
       this._emitHUD();
+      if (this.callbacks.onEvent) {
+        this.callbacks.onEvent({ type: 'win', stars: this.stars, deaths: this.deaths, maxCombo: this.maxCombo });
+      }
       if (this.callbacks.onWin) {
         this.callbacks.onWin({
           levelIndex: this.levelIndex,
           score: this.score,
           ducks: this.ducks,
-          timeLeft: Math.floor(this.timeLeft)
+          stars: this.stars,
+          maxCombo: this.maxCombo,
+          deaths: this.deaths,
+          timeLeft: Math.floor(this.timeLeft),
+          difficulty: this.difficulty
         });
       }
     }
@@ -851,6 +973,14 @@
 
       if (this.gameState !== 'playing') return;
 
+      if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+      if (this.comboTimer > 0) {
+        this.comboTimer = Math.max(0, this.comboTimer - dt);
+        if (this.comboTimer === 0 && this.combo > 0) {
+          this.combo = 0;
+          this._emitHUD();
+        }
+      }
       if (this.portalCooldown > 0) this.portalCooldown -= dt;
 
       // Held movement repeat
@@ -895,7 +1025,13 @@
           lives: this.lives,
           timeLeft: Math.ceil(this.timeLeft),
           hasKey: this.hasKey,
-          exitOpen: this.exitOpen
+          exitOpen: this.exitOpen,
+          shield: this.shield,
+          combo: this.combo,
+          comboMult: this._comboMultiplier(),
+          comboRatio: this.comboTimer / COMBO_WINDOW,
+          biomeId: this.biome ? this.biome.id : 'bayou',
+          difficulty: this.difficulty
         });
       }
     }
@@ -905,12 +1041,37 @@
       const b = this.biome || global.CROCKY_BIOMES.bayou;
       const ts = this.tileSize;
 
-      // Background
+      // Background with biome glow + subtle vignette
       const bgGrad = ctx.createLinearGradient(0, 0, 0, this.viewH);
       bgGrad.addColorStop(0, b.bgTop);
       bgGrad.addColorStop(1, b.bgBot);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, this.viewW, this.viewH);
+
+      const halo = ctx.createRadialGradient(
+        this.viewW * 0.5, this.viewH * 0.42, ts,
+        this.viewW * 0.5, this.viewH * 0.42, Math.max(this.viewW, this.viewH) * 0.7
+      );
+      halo.addColorStop(0, b.gemGlow.replace(/[\d.]+\)$/, '0.16)'));
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, this.viewW, this.viewH);
+
+      // Ambient drifting spores / fireflies
+      for (let i = 0; i < 18; i++) {
+        const seed = i * 37.13;
+        const ax = ((Math.sin(seed) * 43758.5453) % 1 + 1) % 1;
+        const ay = ((Math.sin(seed + 9.7) * 24634.6345) % 1 + 1) % 1;
+        const px = ax * this.viewW + Math.sin(this.animTime * 0.7 + seed) * 14;
+        const py = ((ay * this.viewH - this.animTime * (8 + (i % 5) * 4)) % this.viewH + this.viewH) % this.viewH;
+        const alpha = 0.14 + 0.18 * (0.5 + 0.5 * Math.sin(this.animTime * 2.6 + i));
+        ctx.fillStyle = b.accent;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.2 + (i % 3) * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
       ctx.save();
       if (this.shakeMag > 0.2) {
@@ -919,28 +1080,80 @@
         ctx.translate(sx, sy);
       }
 
+      const boardW = COLS * ts;
+      const boardH = ROWS * ts;
+      const framePad = Math.max(3, ts * 0.16);
+
+      // Beveled outer board frame
+      ctx.fillStyle = b.steel2;
+      this._roundRect(ctx, this.originX - framePad, this.originY - framePad, boardW + framePad * 2, boardH + framePad * 2, framePad * 1.4);
+      ctx.fill();
+      ctx.strokeStyle = b.accent;
+      ctx.globalAlpha = 0.55 + 0.15 * Math.sin(this.animTime * 2);
+      ctx.lineWidth = Math.max(1.5, ts * 0.07);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
       // Board inner dark floor
       ctx.fillStyle = b.voidColor;
-      ctx.fillRect(this.originX, this.originY, COLS * ts, ROWS * ts);
+      ctx.fillRect(this.originX, this.originY, boardW, boardH);
 
-      // Draw subtle grid lines in empty spaces
-      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+      // Subtle floor grid & danger pulse under falling rocks
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
       ctx.lineWidth = 1;
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          const t = this.grid[y][x];
           const px = this.originX + x * ts;
           const py = this.originY + y * ts;
-          if (t === T.EMPTY) continue;
-          this._drawTile(ctx, t, px, py, ts, x, y, b);
+          ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1);
+          if (this.falling[y] && this.falling[y][x] && isFallable(this.grid[y][x])) {
+            const danger = 0.3 + 0.25 * Math.sin(this.animTime * 18);
+            ctx.fillStyle = `rgba(255,82,82,${danger * 0.4})`;
+            ctx.fillRect(px + 1, py + 1, ts - 2, ts - 2);
+          }
         }
       }
 
-      // Draw CroCkY hero!
+      // Draw all tiles
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const t = this.grid[y][x];
+          if (t === T.EMPTY) continue;
+          this._drawTile(ctx, t, this.originX + x * ts, this.originY + y * ts, ts, x, y, b);
+        }
+      }
+
+      // Draw CroCkY hero + combo aura + shield bubble
       if (this.gameState !== 'idle') {
         const hx = this.originX + (this.drawPx + 0.5) * ts;
         const hy = this.originY + (this.drawPy + 0.52) * ts;
+        if (this.combo >= 3) {
+          const aura = ctx.createRadialGradient(hx, hy, ts * 0.2, hx, hy, ts * 0.95);
+          aura.addColorStop(0, 'rgba(255,213,51,0.35)');
+          aura.addColorStop(1, 'rgba(255,213,51,0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(hx, hy, ts * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(hx, hy + ts * 0.42, ts * 0.36, ts * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (this.invulnTimer > 0 && Math.floor(this.animTime * 14) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
         this.crocky.draw(ctx, hx, hy, ts * 1.12);
+        ctx.globalAlpha = 1;
+        if (this.shield) {
+          ctx.strokeStyle = 'rgba(64,196,255,0.85)';
+          ctx.lineWidth = Math.max(1.5, ts * 0.08);
+          ctx.beginPath();
+          ctx.arc(hx, hy, ts * 0.62, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(64,196,255,0.12)';
+          ctx.fill();
+        }
       }
 
       // Draw active explosions
@@ -1147,6 +1360,19 @@
           const glow = 0.55 + Math.sin(time * 7) * 0.3;
           ctx.fillStyle = `rgba(122,216,62,${glow})`;
           ctx.fillRect(px + ts * 0.22, py + ts * 0.22, ts * 0.56, ts * 0.56);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(time * 1.6);
+          ctx.strokeStyle = 'rgba(238,255,209,0.9)';
+          ctx.lineWidth = Math.max(1.5, ts * 0.07);
+          for (let i = 0; i < 4; i++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(ts * 0.14, 0);
+            ctx.lineTo(ts * 0.32, 0);
+            ctx.stroke();
+          }
+          ctx.restore();
         } else {
           ctx.fillStyle = '#FFD54F';
           ctx.beginPath();
@@ -1303,6 +1529,59 @@
         ctx.arc(cx, cy, ts * 0.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
+      }
+
+      if (t === T.SHIELD) {
+        const bob = Math.sin(time * 4.2 + gx) * ts * 0.06;
+        const pulse = 1 + Math.sin(time * 5 + gy) * 0.08;
+        ctx.save();
+        ctx.translate(cx, cy + bob);
+        ctx.fillStyle = 'rgba(64,196,255,0.3)';
+        ctx.beginPath();
+        ctx.arc(0, 0, ts * 0.44 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#40C4FF';
+        ctx.strokeStyle = '#E1F5FE';
+        ctx.lineWidth = Math.max(1, ts * 0.05);
+        const sw = ts * 0.26;
+        ctx.beginPath();
+        ctx.moveTo(0, -sw);
+        ctx.lineTo(sw, -sw * 0.55);
+        ctx.lineTo(sw * 0.86, sw * 0.35);
+        ctx.quadraticCurveTo(0, sw * 1.15, -sw * 0.86, sw * 0.35);
+        ctx.lineTo(-sw, -sw * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (t === T.CLOCK) {
+        const bob = Math.sin(time * 4.6 + gy) * ts * 0.06;
+        ctx.save();
+        ctx.translate(cx, cy + bob);
+        ctx.fillStyle = 'rgba(255,213,79,0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, ts * 0.43, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFD54F';
+        ctx.strokeStyle = '#6D4C00';
+        ctx.lineWidth = Math.max(1.2, ts * 0.06);
+        ctx.beginPath();
+        ctx.arc(0, 0, ts * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#3E2723';
+        ctx.lineWidth = Math.max(1.5, ts * 0.07);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -ts * 0.17);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(ts * 0.13, ts * 0.06);
+        ctx.stroke();
+        ctx.restore();
+        return;
       }
     }
 

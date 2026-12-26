@@ -1,4 +1,4 @@
-/* 15 Handcrafted Creative Levels across 5 Unique Biomes for CroCkY */
+/* Handcrafted Creative Levels across 6 Unique Biomes for CroCkY (v2.0) */
 (function (global) {
   'use strict';
 
@@ -97,6 +97,25 @@
       gemGlow: 'rgba(24,255,255,0.5)',
       accent: '#FFD54F',
       voidColor: '#110C06'
+    },
+    reef: {
+      id: 'reef',
+      nameEn: 'Enchanted Reef',
+      nameAr: 'الشعاب السحرية',
+      bgTop: '#0B2C3A',
+      bgBot: '#04141F',
+      dirt1: '#1F6A78',
+      dirt2: '#164E5A',
+      dirtSpeck: '#3CA3B0',
+      brick1: '#48A9A6',
+      brick2: '#216C6D',
+      steel1: '#2D5273',
+      steel2: '#153149',
+      gem1: '#7CFFCB',
+      gem2: '#00C9A7',
+      gemGlow: 'rgba(124,255,203,0.5)',
+      accent: '#38E8D0',
+      voidColor: '#051019'
     }
   };
 
@@ -559,7 +578,119 @@
         'W#####D###D####W',
         'WWWWWWWWWWWWWWWW'
       ]
+    },
+
+    // ==================== BIOME 6: ENCHANTED REEF (16-18) ====================
+    {
+      id: 16,
+      biome: 'reef',
+      nameEn: 'Coral Awakening',
+      nameAr: 'يقظة المرجان',
+      hintEn: 'Grab shields 🛡 and clock bonuses ⏱!',
+      hintAr: 'اجمع الدروع 🛡 والوقت الإضافي ⏱!',
+      quota: 16,
+      time: 155,
+      map: [
+        'WWWWWWWWWWWWWWWW',
+        'WP.##O###D###U#H',
+        'W##D#BBB#BBB#D##',
+        'W#O##...#...##O#',
+        'W###.D.F.F.D.###',
+        'W#+#...BBB...#D#',
+        'W###..U#.#D..###',
+        'W##BBB#####BBB##',
+        'W#D#O##MMM##O#D#',
+        'W###...###...###',
+        'W#O##D#T#T#D#O##',
+        'W###BBB#D#BBB###',
+        'W#D#...#.#...#D#',
+        'W##O##D###D##O##',
+        'W#U#####D#####E#',
+        'W##D###O#O###D##',
+        'W#####D###D#####',
+        'WWWWWWWWWWWWWWWW'
+      ]
+    },
+    {
+      id: 17,
+      biome: 'reef',
+      nameEn: 'Tidal Portal',
+      nameAr: 'بوابة المدّ',
+      hintEn: 'Chain combos for ×4 scores through the portals!',
+      hintAr: 'وصل كومبو عالي لمضاعفة النقاط عبر البوابات!',
+      quota: 18,
+      time: 165,
+      map: [
+        'WWWWWWWWWWWWWWWW',
+        'WP.#O#D#O#D#O#UW',
+        'W###BBB#W#BBB###',
+        'W#D#..1#W#2..#D#',
+        'W###...#W#...###',
+        'W#O#.D.#.#.D.#O#',
+        'W###..G#W#G..###',
+        'W##BBBB#W#BBBB##',
+        'W#H#D#O#W#O#D#+#',
+        'W###...#L#...###',
+        'W#D#MMM#W#MMM#D#',
+        'W###...#W#...###',
+        'W#O##.U#W#D.##O#',
+        'W###BBB#W#BBB###',
+        'W#U###D#W#D###E#',
+        'W##D###O#O###D##',
+        'W#####D###D#####',
+        'WWWWWWWWWWWWWWWW'
+      ]
+    },
+    {
+      id: 18,
+      biome: 'reef',
+      nameEn: 'Neon Crown',
+      nameAr: 'التاج النيون',
+      hintEn: 'Master every mechanic for the ultimate crown!',
+      hintAr: 'استخدم كل مهاراتك للفوز بالتاج الأخير!',
+      quota: 22,
+      time: 185,
+      map: [
+        'WWWWWWWWWWWWWWWW',
+        'WP.#O#O#K#O#O#UW',
+        'W##D#T#B#B#T#D##',
+        'W#H#BBB###BBB#+#',
+        'W###..D.U.D..###',
+        'W#O#..G...G..#O#',
+        'W###MMMMMMMMM###',
+        'W#D#.........#D#',
+        'W###.#CCCCC#.###',
+        'W##B###D#D###B##',
+        'W#D#...AA....#D#',
+        'W###..F...F..###',
+        'W#O##BBBBLLBB#O#',
+        'W##D###D#D###D##',
+        'W#U#T##O#O##T#E#',
+        'W##D###D#D###D##',
+        'W#####D###D#####',
+        'WWWWWWWWWWWWWWWW'
+      ]
     }
+  ];
+
+  // Bonus pickups sprinkled onto safe dirt/empty tiles in classic levels:
+  // H = protective shield (absorbs one hit), + = +15 seconds
+  const BONUS_PICKUPS = [
+    { level: 2, x: 3, y: 16, tile: '+' },
+    { level: 3, x: 12, y: 6, tile: 'H' },
+    { level: 4, x: 7, y: 8, tile: '+' },
+    { level: 5, x: 12, y: 16, tile: 'H' },
+    { level: 6, x: 8, y: 10, tile: '+' },
+    { level: 7, x: 3, y: 8, tile: 'H' },
+    { level: 8, x: 8, y: 8, tile: '+' },
+    { level: 9, x: 7, y: 9, tile: 'H' },
+    { level: 10, x: 2, y: 8, tile: '+' },
+    { level: 11, x: 8, y: 8, tile: 'H' },
+    { level: 12, x: 13, y: 7, tile: '+' },
+    { level: 12, x: 2, y: 8, tile: 'H' },
+    { level: 13, x: 8, y: 10, tile: 'H' },
+    { level: 14, x: 3, y: 10, tile: '+' },
+    { level: 15, x: 2, y: 8, tile: 'H' }
   ];
 
   // Ensure strict 16x18 dimensions and sealed steel border walls
@@ -574,6 +705,17 @@
       chars[15] = 'W';
       return chars.join('');
     });
+  });
+
+  BONUS_PICKUPS.forEach((b) => {
+    const lvl = LEVELS.find((l) => l.id === b.level);
+    if (!lvl) return;
+    const row = lvl.map[b.y];
+    if (row && (row[b.x] === '.' || row[b.x] === '#')) {
+      const chars = row.split('');
+      chars[b.x] = b.tile;
+      lvl.map[b.y] = chars.join('');
+    }
   });
 
   global.CROCKY_BIOMES = BIOMES;

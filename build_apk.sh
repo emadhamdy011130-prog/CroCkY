@@ -5,6 +5,8 @@ PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SDK="${ANDROID_HOME:-/opt/android-sdk}"
 BUILD_TOOLS="$SDK/build-tools/35.0.0"
 PLATFORM_JAR="$SDK/platforms/android-35/android.jar"
+VERSION="${CROCKY_VERSION:-2.0.0}"
+VERSION_CODE="${CROCKY_VERSION_CODE:-2}"
 
 OUT_DIR="$PROJECT_DIR/build/direct-apk"
 rm -rf "$OUT_DIR"
@@ -21,8 +23,8 @@ echo "2) Linking resources + assets + AndroidManifest.xml..."
   --java "$OUT_DIR/gen" \
   --min-sdk-version 23 \
   --target-sdk-version 35 \
-  --version-code 1 \
-  --version-name "1.0.0" \
+  --version-code "$VERSION_CODE" \
+  --version-name "$VERSION" \
   --rename-manifest-package com.crocky.game \
   -A "$PROJECT_DIR/app/src/main/assets" \
   "$OUT_DIR/res_compiled/resources.zip"
@@ -55,7 +57,7 @@ keytool -genkeypair -v \
   -dname "CN=CroCkY Debug,O=CroCkY,C=EG" >/dev/null 2>&1
 
 mkdir -p "$PROJECT_DIR/dist"
-FINAL_APK="$PROJECT_DIR/dist/CroCkY-v1.0.0.apk"
+FINAL_APK="$PROJECT_DIR/dist/CroCkY-v${VERSION}.apk"
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
   --ks-pass pass:android \

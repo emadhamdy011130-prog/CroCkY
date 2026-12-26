@@ -1,35 +1,45 @@
-# 🐊 CroCkY!
+# 🐊 CroCkY! 2.0 — Arcade Edition
 
-**CroCkY** is a creative, Boulder Dash-inspired Android arcade-puzzle game starring an expressive, procedurally animated cartoon crocodile hero — packed with **15 handcrafted levels** across **5 distinct biomes**, funny idle reactions, classic gravity/rolling physics, and playful twists!
+**CroCkY 2.0** is a polished, modern Boulder Dash-inspired Android arcade-puzzle game starring an expressive, procedurally animated cartoon crocodile — now with **18 handcrafted levels across 6 biomes**, combo scoring, shields, time bonuses, star ratings, achievements, player stats, difficulty modes, and a refreshed arcade UI.
 
-## ✨ Highlights
-- **Expressive Animated Hero (`crocky.js`)**
-  - Procedural Canvas 2D rig with wagging curly tail, purple dorsal spikes, chubby segmented belly, hinged snout with goofy teeth, tracking googly eyes, and floating eyebrows.
-  - **Live Gameplay Reactions:** digging chomp, heavy boulder push strain + sweat drop, happy bounce on collecting gems, shocked panic when a boulder falls overhead, dizzy spiral eyes + circling stars when stunned, and celebratory dance on victory!
-  - **Funny Idle Reactions:** looking around, wide yawning, scratching belly, cartoon sneezing, catching a buzzing fly with his tongue, waving a tiny rubber duck, flexing, and falling asleep with floating `Zzz`!
-- **15 Creative Levels across 5 Unique Biomes (`levels.js`)**
-  1. **Muddy Bayou / المستنقع الطيني** (L1–3): Classic digging, rolling boulders, safe CHOMP grabbing.
-  2. **Sunken Sewer / المجاري الغارقة** (L4–6): Ceramic tiles, **Firefly** enemies, **TNT** chain blasts.
-  3. **Crystal Cavern / كهف الكريستال** (L7–9): **Magic Walls** (rock → diamond!), **Gemfly** butterflies (burst into 9 diamonds when crushed!).
-  4. **Lava Quarry / محجر الحمم** (L10–12): **Crumble Tiles** & growing **Magma/Amoeba** (trap it to turn it all into diamonds!).
-  5. **Pharaoh's Vault / خزنة الفرعون** (L13–15): **Golden Keys + Vault Gates**, **Portal Pipes**, and the Grand Vault Finale!
-- **Bonus Golden Ducks (🦆):** 3 ducks hidden per level (45 total) for 3-star mastery.
-- **Full Android Touch Experience:** Hardware-accelerated WebView wrapper, haptic feedback via `AndroidBridge.vibrate()`, ergonomic D-Pad + Swipe gestures + **CHOMP!** snap button, plus Arabic / English (`AR / EN`) toggle and synthesized Web Audio API SFX!
+## ✨ What's New in 2.0
+- **18 Levels / 6 Biomes (54 golden ducks, 54 stars):** 5 original biomes + the new **Enchanted Reef** (levels 16–18).
+- **Combo Multiplier (up to ×4):** Chain gems within 1.8s for escalating points, audio pitch, and a live combo meter.
+- **New Pickups:** 🛡 **Shield** absorbs one lethal hit with brief invulnerability; ⏱ **Clock** grants +15 seconds.
+- **3-Star Mastery & Progression:** Stars based on ducks + remaining time; level unlocking, overall progress bar, and per-level best scores.
+- **Achievements & Player Stats:** 10 achievements with in-game unlock toasts, plus gems/ducks/clears/combo/score stats.
+- **Difficulty Modes:** Relaxed (5 lives, +35% time), Normal (3 lives), Classic (2 lives, −15% time).
+- **Modern Visuals:** Biome glow & ambient particles, beveled board frame, falling-rock danger pulse, animated star/victory effects, glassy HUD and level cards.
+- **Better Mobile Controls:** Sliding D-Pad (drag between directions), swipe-to-move, **tap-a-tile to step**, CHOMP button, auto-pause on app hide, and settings for SFX/music/haptics.
+- **Ambient Music:** Gentle procedural Web Audio loop with its own toggle.
 
 ## 🎮 Controls
-- **Android Touch:** D-Pad or swipe directly on the cave to move/dig/push. Tap/hold **CHOMP** to bite dirt or grab gems without stepping into danger.
+- **Android Touch:** D-Pad (slide your finger across directions), swipe on the cave, or tap a neighboring tile to move. Hold **CHOMP** to bite dirt or grab gems safely from afar.
 - **Keyboard:** `Arrow Keys` / `WASD` to move, `Space` / `Shift` to Chomp, `R` to restart, `P` / `Esc` to pause.
 
+## 🧩 Tile Guide
+| Tile | Meaning |
+|---|---|
+| 💎 Gem | Collect to open the exit; chain them for combos |
+| 🦆 Golden Duck | 3 hidden per level; needed for 3 stars |
+| 🛡 Shield | Blocks one death |
+| ⏱ Clock | +15 seconds |
+| 🔑 Key / 🔒 Lock | Key opens all vault gates |
+| 🧱 Magic Wall | Falling rock turns into a gem |
+| 🧨 TNT | Chain explosions; Gemfly blasts create gems |
+| 🟠 Amoeba | Trap its growth to turn it all into gems |
+| 🌀 Portals | Teleport between paired pipes |
+
 ## 🛠 Build the Android APK
-Requirements: Java 17+, Android SDK (`compileSdk 35`), Gradle 8.8+.
+Requirements: Java 17+, Android SDK (`compileSdk 35`), build-tools `35.0.0`, Gradle 8.8+ (optional).
 
 ```bash
 export ANDROID_HOME=/opt/android-sdk
-gradle assembleDebug
+bash build_apk.sh
+# → dist/CroCkY-v2.0.0.apk
 ```
 
-The generated APK will be at:
-`app/build/outputs/apk/debug/app-debug.apk`
+GitHub Actions builds and attaches a signed APK artifact on every push to `main` (or via **Run workflow**).
 
 ## 🌐 Browser Preview
 Open `app/src/main/assets/www/index.html` directly in any modern browser.
