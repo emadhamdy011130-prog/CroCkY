@@ -683,9 +683,19 @@
 
   function openHelp(fromGame = false) {
     const s = STRINGS[lang];
+    if (activeScreen === 'game') {
+      game.setPaused(true);
+      window.crockyAudio.setPaused(true);
+    }
     openModal(lang === 'ar' ? 'طريقة اللعب 🐊' : 'How to Play 🐊', 'happy', '', [
       { label: lang === 'ar' ? '▶ فهمت، يلا نلعب!' : '▶ Got it, let’s play!', primary: true,
-        onClick: () => { closeModal(); if (!fromGame) game.setPaused(false); } }
+        onClick: () => {
+          closeModal();
+          if (activeScreen === 'game') {
+            game.setPaused(false);
+            window.crockyAudio.setPaused(false);
+          }
+        } }
     ], { kind: 'panel', extraHtml: s.helpBody });
   }
 
